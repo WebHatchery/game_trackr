@@ -1,0 +1,28 @@
+:root {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #172033;
+  background: #f4f7fb;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, rgba(88, 136, 255, 0.18), transparent 35%),
+    linear-gradient(180deg, #f9fbff 0%, #eef3f8 100%);
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}

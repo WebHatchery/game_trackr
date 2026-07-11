@@ -1,0 +1,21 @@
+# Environment files — secrets live outside git; see backend/.env.example
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Build artifacts
+frontend/dist/
+*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+backend/storage/
+node_modules/
+vendor/
+coverage/
+.phpunit.result.cache
