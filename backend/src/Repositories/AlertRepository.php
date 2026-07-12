@@ -31,6 +31,32 @@ final class AlertRepository
         }, $stmt->fetchAll());
     }
 
+    public function insert(int $userId, int $gameId, string $type, array $payload): void
+    {
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO alerts (user_id, game_id, type, payload, triggered_at)
+             VALUES (:user_id, :game_id, :type, :payload, NOW())'
+        );
+        $stmt->execute([
+            'user_id' => $userId,
+            'game_id' => $gameId,
+            'type' => $type,
+            'payload' => json_encode($payload),
+        ]);
+    }
+
+    /** True when the user already has an unseen alert of this type for the game. */
+    public function hasUnseen(int $userId, int $gameId, string $type): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT 1 FROM alerts
+             WHERE user_id = :user_id AND game_id = :game_id AND type = :type AND seen_at IS NULL'
+        );
+        $stmt->execute(['user_id' => $userId, 'game_id' => $gameId, 'type' => $type]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
     public function markSeen(int $alertId, int $userId): bool
     {
         $stmt = $this->pdo->prepare(

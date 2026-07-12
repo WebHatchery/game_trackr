@@ -37,6 +37,15 @@ final class WishlistRepository
         return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
     }
 
+    /** @return list<int> users who have this game wishlisted */
+    public function userIdsForGame(int $gameId): array
+    {
+        $stmt = $this->pdo->prepare('SELECT user_id FROM wishlist_items WHERE game_id = :game_id');
+        $stmt->execute(['game_id' => $gameId]);
+
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
     public function find(int $userId, int $gameId): ?array
     {
         $stmt = $this->pdo->prepare(

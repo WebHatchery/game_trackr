@@ -39,10 +39,13 @@ use App\Controllers\AlertController;
 use App\Controllers\DashboardController;
 use App\Controllers\GameController;
 use App\Controllers\HealthController;
+use App\Controllers\IgdbController;
+use App\Controllers\SyncController;
 use App\Controllers\WishlistController;
 use App\Core\Env;
 use App\Core\Router;
 use App\Core\Response;
+use App\Middleware\SyncTokenMiddleware;
 use App\Middleware\WebHatcheryJwtMiddleware;
 use Dotenv\Dotenv;
 
@@ -88,6 +91,11 @@ $router->delete('/wishlist/{gameId}', [WishlistController::class, 'destroy'], [W
 
 $router->get('/alerts', [AlertController::class, 'index'], [WebHatcheryJwtMiddleware::required()]);
 $router->post('/alerts/{id}/seen', [AlertController::class, 'markSeen'], [WebHatcheryJwtMiddleware::required()]);
+
+$router->get('/igdb/search', [IgdbController::class, 'search'], [WebHatcheryJwtMiddleware::required()]);
+$router->post('/games/import', [IgdbController::class, 'import'], [WebHatcheryJwtMiddleware::required()]);
+
+$router->post('/sync/igdb', [SyncController::class, 'igdb'], [new SyncTokenMiddleware()]);
 
 try {
     $router->handle();
