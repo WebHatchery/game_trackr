@@ -5,7 +5,17 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "*.config.ts", "vitest.config.ts", "vite.config.ts"] },
+  {
+    // vite.config.js / vite.config.d.ts are tsc -b build artifacts.
+    ignores: [
+      "dist",
+      "*.config.ts",
+      "vitest.config.ts",
+      "vite.config.ts",
+      "vite.config.js",
+      "vite.config.d.ts",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -13,7 +23,9 @@ export default tseslint.config(
       ecmaVersion: 2020,
       globals: globals.browser,
       parserOptions: {
-        project: "./tsconfig.json",
+        // tsconfig.json is solution-style (files: []) — point the parser at
+        // the real projects or every file fails with "not found in project".
+        project: ["./tsconfig.app.json", "./tsconfig.node.json"],
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -47,7 +59,7 @@ export default tseslint.config(
       "test/**/*.{ts,tsx}",
       "tests/**/*.{ts,tsx}",
       "src/test/**/*.{ts,tsx}",
-      "**/*.test.{ts,tsx}"
+      "**/*.test.{ts,tsx}",
     ],
     rules: {
       "react-refresh/only-export-components": "off",

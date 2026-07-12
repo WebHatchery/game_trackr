@@ -1,14 +1,14 @@
-import axios from 'axios';
+import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1",
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 
 api.interceptors.request.use((config) => {
-  const authStorage = localStorage.getItem('auth-storage');
+  const authStorage = localStorage.getItem("auth-storage");
   if (!authStorage) {
     return config;
   }
@@ -22,7 +22,7 @@ api.interceptors.request.use((config) => {
       config.headers.Authorization = `Bearer ${state.token}`;
     }
   } catch (error) {
-    console.error('Failed to parse auth-storage', error);
+    console.error("Failed to parse auth-storage", error);
   }
 
   return config;

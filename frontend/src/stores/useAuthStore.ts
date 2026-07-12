@@ -1,6 +1,6 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import type { User } from '../types';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import type { User } from "../types";
 
 interface AuthState {
   user: User | null;
@@ -18,7 +18,7 @@ const useAuthStore = create<AuthState>()(
       logout: () => set({ user: null, token: null }),
     }),
     {
-      name: 'auth-storage',
+      name: "auth-storage",
     },
   ),
 );
