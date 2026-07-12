@@ -87,12 +87,22 @@ export interface DashboardData {
   coming_month: GameSummary[];
   just_released: GameSummary[];
   date_changed: DashboardDateChange[];
+  deals: DashboardDeal[];
   counts: {
     coming_week: number;
     coming_month: number;
     just_released: number;
     date_changed: number;
   };
+}
+
+export interface DashboardDeal {
+  game: GameSummary;
+  price_cents: number;
+  price_formatted: string;
+  regular_price_cents: number;
+  regular_price_formatted: string;
+  cut_percent: number;
 }
 
 export type WishlistStatus = "interested" | "day_one" | "waiting_for_sale";

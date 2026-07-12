@@ -9,6 +9,7 @@ use App\Core\Database;
 use App\Core\Request;
 use App\Core\Response;
 use App\Repositories\GameRepository;
+use App\Repositories\PriceSyncRepository;
 use App\Repositories\ReleaseRepository;
 use App\Repositories\WishlistRepository;
 use App\Services\ReleaseWindows;
@@ -25,6 +26,7 @@ final class DashboardController
             new ReleaseRepository($pdo),
             new GameRepository($pdo),
             new WishlistRepository($pdo),
+            new PriceSyncRepository($pdo),
             new ReleaseWindows(new DateTimeImmutable('today'))
         );
     }

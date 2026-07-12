@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Gamepad2,
+  Tag,
   TriangleAlert,
 } from "lucide-react";
 import { fetchDashboard } from "../api/releases";
@@ -116,6 +117,38 @@ export function DashboardPage() {
 
       <Section title="Just Released">
         <CardStrip games={data.just_released} />
+      </Section>
+
+      <Section title="Price Drops">
+        {data.deals.length === 0 ? (
+          <EmptyState icon={Tag} title="No current deals" />
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {data.deals.map((deal) => (
+              <li key={deal.game.id}>
+                <Link
+                  to={`/games/${deal.game.id}`}
+                  className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 hover:border-slate-600"
+                >
+                  <span className="font-medium text-slate-200">
+                    {deal.game.title}
+                  </span>
+                  <span className="flex items-center gap-2 text-sm">
+                    <span className="rounded bg-rose-950 px-1.5 py-0.5 text-xs font-bold text-rose-400">
+                      -{deal.cut_percent}%
+                    </span>
+                    <span className="text-slate-500 line-through">
+                      {deal.regular_price_formatted}
+                    </span>
+                    <span className="font-bold text-emerald-400">
+                      {deal.price_formatted}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </Section>
 
       <Section title="Date Changed">

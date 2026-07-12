@@ -96,6 +96,7 @@ $router->get('/igdb/search', [IgdbController::class, 'search'], [WebHatcheryJwtM
 $router->post('/games/import', [IgdbController::class, 'import'], [WebHatcheryJwtMiddleware::required()]);
 
 $router->post('/sync/igdb', [SyncController::class, 'igdb'], [new SyncTokenMiddleware()]);
+$router->post('/sync/prices', [SyncController::class, 'prices'], [new SyncTokenMiddleware()]);
 
 try {
     $router->handle();

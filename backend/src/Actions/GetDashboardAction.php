@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Models\FuzzyDate;
+use App\Models\Money;
 use App\Repositories\GameRepository;
+use App\Repositories\PriceSyncRepository;
 use App\Repositories\ReleaseRepository;
 use App\Repositories\WishlistRepository;
 use App\Services\ReleaseWindows;
@@ -16,6 +18,7 @@ final class GetDashboardAction
         private readonly ReleaseRepository $releases,
         private readonly GameRepository $games,
         private readonly WishlistRepository $wishlist,
+        private readonly PriceSyncRepository $prices,
         private readonly ReleaseWindows $windows
     ) {
     }
@@ -61,12 +64,27 @@ final class GetDashboardAction
             ];
         }
 
+        // Deals are always global — a bargain is a bargain.
+        $deals = [];
+        foreach ($this->prices->currentDeals() as $deal) {
+            [$game] = $this->games->hydrateSummaries([$deal['game']]);
+            $deals[] = [
+                'game' => $game,
+                'price_cents' => $deal['price_cents'],
+                'price_formatted' => Money::format($deal['price_cents']),
+                'regular_price_cents' => $deal['regular_price_cents'],
+                'regular_price_formatted' => Money::format($deal['regular_price_cents']),
+                'cut_percent' => $deal['cut_percent'],
+            ];
+        }
+
         return [
             'scope' => $scope,
             'coming_week' => $week,
             'coming_month' => $month,
             'just_released' => $justReleased,
             'date_changed' => $changes,
+            'deals' => $deals,
             'counts' => [
                 'coming_week' => count($week),
                 'coming_month' => count($month),
