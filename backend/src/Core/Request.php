@@ -6,9 +6,22 @@ namespace App\Core;
 
 final class Request
 {
+    private array $attributes = [];
+
     public function __construct(
         private readonly array $routeParams = []
-    ) {}
+    ) {
+    }
+
+    public function setAttribute(string $key, mixed $value): void
+    {
+        $this->attributes[$key] = $value;
+    }
+
+    public function getAttribute(string $key, mixed $default = null): mixed
+    {
+        return $this->attributes[$key] ?? $default;
+    }
 
     public function all(): array
     {

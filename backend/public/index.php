@@ -35,11 +35,15 @@ spl_autoload_register(function (string $class): void {
     }
 }, true, true);
 
+use App\Controllers\AlertController;
+use App\Controllers\DashboardController;
+use App\Controllers\GameController;
 use App\Controllers\HealthController;
-use App\Controllers\PlaceholderController;
+use App\Controllers\WishlistController;
 use App\Core\Env;
 use App\Core\Router;
 use App\Core\Response;
+use App\Middleware\WebHatcheryJwtMiddleware;
 use Dotenv\Dotenv;
 
 try {
@@ -71,7 +75,19 @@ $router = new Router();
 $router->setBasePath($_ENV['API_BASE_PATH'] ?? '/api/v1');
 
 $router->get('/health', [HealthController::class, 'check']);
-$router->get('/placeholder', [PlaceholderController::class, 'show']);
+
+$router->get('/games', [GameController::class, 'index']);
+$router->get('/games/{id}', [GameController::class, 'show']);
+
+$router->get('/releases/dashboard', [DashboardController::class, 'show'], [WebHatcheryJwtMiddleware::optional()]);
+
+$router->get('/wishlist', [WishlistController::class, 'index'], [WebHatcheryJwtMiddleware::required()]);
+$router->post('/wishlist', [WishlistController::class, 'store'], [WebHatcheryJwtMiddleware::required()]);
+$router->put('/wishlist/{gameId}', [WishlistController::class, 'update'], [WebHatcheryJwtMiddleware::required()]);
+$router->delete('/wishlist/{gameId}', [WishlistController::class, 'destroy'], [WebHatcheryJwtMiddleware::required()]);
+
+$router->get('/alerts', [AlertController::class, 'index'], [WebHatcheryJwtMiddleware::required()]);
+$router->post('/alerts/{id}/seen', [AlertController::class, 'markSeen'], [WebHatcheryJwtMiddleware::required()]);
 
 try {
     $router->handle();
