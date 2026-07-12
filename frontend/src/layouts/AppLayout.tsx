@@ -8,6 +8,7 @@ import {
   Search,
   Settings,
 } from "lucide-react";
+import { Toaster } from "react-hot-toast";
 import { AlertsBell } from "../components/AlertsBell";
 import { useAuthStore } from "../stores/useAuthStore";
 import { loginUrl } from "../utils/format";
@@ -32,6 +33,12 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen">
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          style: { background: "#1e293b", color: "#e2e8f0" },
+        }}
+      />
       <aside className="flex w-56 shrink-0 flex-col border-r border-slate-800 bg-slate-950 p-4">
         <NavLink to="/" className="mb-6 flex items-center gap-2 px-2">
           <span className="rounded-lg bg-violet-600 p-1.5">

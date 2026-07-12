@@ -9,6 +9,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { fetchDashboard } from "../api/releases";
+import { DashboardSkeleton } from "../components/Skeleton";
 import { EmptyState } from "../components/EmptyState";
 import { GameCard } from "../components/GameCard";
 import { StatCard } from "../components/StatCard";
@@ -65,7 +66,7 @@ export function DashboardPage() {
   }
 
   if (!data) {
-    return <p className="text-slate-500">Loading dashboard…</p>;
+    return <DashboardSkeleton />;
   }
 
   return (

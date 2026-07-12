@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SearchX } from "lucide-react";
 import { fetchGames } from "../api/games";
+import { CardStripSkeleton } from "../components/Skeleton";
 import { EmptyState } from "../components/EmptyState";
 import { GameCard } from "../components/GameCard";
 import { useSettingsStore } from "../stores/useSettingsStore";
@@ -27,6 +28,7 @@ export function BrowsePage() {
   const ownedPlatforms = useSettingsStore((state) => state.ownedPlatforms);
   const [page, setPage] = useState<GamesPage | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const search = params.get("search") ?? "";
   const platform = params.get("platform") ?? "";
@@ -42,7 +44,11 @@ export function BrowsePage() {
         status === "upcoming" || status === "released" ? status : undefined,
       page: pageNum,
     })
-      .then(setPage)
+      .then((result) => {
+        setError(null);
+        setPage(result);
+      })
+      .catch(() => setError("Could not load games. Is the API reachable?"))
       .finally(() => setLoading(false));
   }, [search, platform, status, pageNum]);
 
@@ -106,7 +112,13 @@ export function BrowsePage() {
       </div>
 
       {loading ? (
-        <p className="mt-8 text-slate-500">Loading games…</p>
+        <div className="mt-8">
+          <CardStripSkeleton />
+        </div>
+      ) : error ? (
+        <p className="mt-8 rounded-lg border border-rose-900 bg-rose-950/40 p-4 text-rose-300">
+          {error}
+        </p>
       ) : !page || page.items.length === 0 ? (
         <div className="mt-8">
           <EmptyState

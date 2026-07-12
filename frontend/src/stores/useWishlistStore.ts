@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import toast from "react-hot-toast";
 import {
   addWishlistItem,
   fetchWishlist,
@@ -107,8 +108,12 @@ const useWishlistStore = create<WishlistState>()(
           }));
           return;
         }
-        await addWishlistItem(game.id, toPayload(entry));
-        set({ serverItems: (await fetchWishlist()).map(fromServer) });
+        try {
+          await addWishlistItem(game.id, toPayload(entry));
+          set({ serverItems: (await fetchWishlist()).map(fromServer) });
+        } catch {
+          toast.error("Could not add to your wishlist.");
+        }
       },
 
       update: async (gameId, opts) => {
@@ -120,8 +125,12 @@ const useWishlistStore = create<WishlistState>()(
           }));
           return;
         }
-        await updateWishlistItem(gameId, toPayload(opts));
-        set({ serverItems: (await fetchWishlist()).map(fromServer) });
+        try {
+          await updateWishlistItem(gameId, toPayload(opts));
+          set({ serverItems: (await fetchWishlist()).map(fromServer) });
+        } catch {
+          toast.error("Could not update your wishlist.");
+        }
       },
 
       remove: async (gameId) => {
@@ -133,8 +142,12 @@ const useWishlistStore = create<WishlistState>()(
           }));
           return;
         }
-        await removeWishlistItem(gameId);
-        set({ serverItems: (await fetchWishlist()).map(fromServer) });
+        try {
+          await removeWishlistItem(gameId);
+          set({ serverItems: (await fetchWishlist()).map(fromServer) });
+        } catch {
+          toast.error("Could not remove from your wishlist.");
+        }
       },
     }),
     {

@@ -1,49 +1,64 @@
-# App Template
+# GameTrackr
 
-Generic WebHatchery starter app aligned with the current `apps/` layout:
+Personal game release & price intelligence dashboard: track upcoming games, release
+dates, platforms, and the best AUD price across PC stores — with a wishlist,
+target-price alerts, and release-delay notifications.
 
-- `frontend/`: React + TypeScript + Vite
-- `backend/`: PHP 8.1+ API bootstrap
-- `publish.ps1`: delegates to the shared root publish script
-- `.env`: deploy targets come from `D:\WebHatchery\.env` (`PREVIEW_ROOT`, `PRODUCTION_ROOT`, FTP)
+- `frontend/` — React 19 + TypeScript + Vite + Tailwind 4 (dark dashboard UI)
+- `backend/` — PHP 8.1 REST API (`/api/v1`), Controller → Action → Repository layering
+- `doc.md` — product vision · `PLAN.md` — implementation plan & phase status
 
-## Intended Use
+## Running locally
 
-1. Copy `app_template` to a new app folder under `apps/`.
-2. Update package/composer metadata (`name`, `description`) and env values.
-3. Build out feature-specific pages, API routes, services, and storage.
-4. Run `.\publish.ps1` to deploy — this also registers/refreshes the app in
-   `project_roost` automatically, so there is no separate registry step.
-
-## Frontend
-
-Dependencies and the lockfile are centralized in the **root** npm workspace at
-`D:\WebHatchery`. Do **not** run `npm install` inside this `frontend/` folder.
+Everything is verified through the shared publish flow, not dev servers:
 
 ```powershell
-# from D:\WebHatchery (once, creates shared node_modules)
-npm install
-# run this app's dev server
-npm -w @webhatchery/app-<name>-frontend run dev
+.\publish.ps1            # build + deploy to the local preview root
+# then open http://127.0.0.1/game_trackr/
 ```
 
-Expected local URL: `http://localhost:5173` (dev). Verify the published app at
-`http://127.0.0.1/<project_slug>/` after running `publish.ps1`.
-
-## Backend
+Database bootstrap (schema + dev seed when the games table is empty):
 
 ```powershell
-cd backend
-composer install
-composer start
+cd backend; composer db:init
 ```
 
-Expected local API base: `http://localhost:8000/api/v1`
+## Configuration (backend/.env*)
 
-## Publish
+| Variable | Purpose |
+| --- | --- |
+| `DB_*` | MySQL connection (`game_trackr` database) |
+| `JWT_SECRET`, `WEBHATCHERY_LOGIN_URL` | shared WebHatchery auth |
+| `SYNC_TOKEN` | secret for `POST /sync/*` endpoints (`X-Sync-Token` header) |
+| `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET` | Twitch/IGDB app for metadata sync |
+| `ITAD_API_KEY` | IsThereAnyDeal key for PC price sync |
+
+Frontend env (`frontend/.env*`): `VITE_API_BASE_URL`, `VITE_BASE_PATH`, `VITE_LOGIN_URL`.
+
+## Data ingestion
+
+Both workers run via CLI (cron) or an HTTP trigger guarded by `X-Sync-Token`:
 
 ```powershell
-.\publish.ps1 -All
+php backend/bin/sync-igdb.php     # or POST /api/v1/sync/igdb
+php backend/bin/sync-prices.php   # or POST /api/v1/sync/prices
 ```
 
-This template keeps the baseline generic on purpose and is meant to be extended per app.
+- **IGDB** refreshes metadata and release dates; a changed date writes
+  `release_date_changes` and raises `date_changed` alerts for wishlisting users.
+- **ITAD** appends AUD price history for Steam / Green Man Gaming / Fanatical and
+  raises `price_target` alerts when the best price meets a wishlist target.
+
+## Tests
+
+```powershell
+cd backend; composer test; composer cs-check
+npm -w @webhatchery/app-game-trackr-frontend run ci     # from D:\WebHatchery
+```
+
+## Notes
+
+- Guest wishlists live in browser localStorage and merge into the account on sign-in.
+- Prices are integer AUD cents everywhere; formatting happens in one place per stack.
+- Game status (upcoming/released) is derived from `release_date` + precision — fuzzy
+  dates ("2025", "Q3 2026") never appear in day-bounded dashboard windows.

@@ -3,6 +3,9 @@ export const formatCents = (cents: number): string =>
 
 /** "A$60" or "60" → cents; null for blank/invalid input. */
 export const parsePriceInput = (raw: string): number | null => {
+  if (raw.includes("-")) {
+    return null;
+  }
   const cleaned = raw.replace(/[^0-9.]/g, "");
   if (cleaned === "") {
     return null;

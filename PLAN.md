@@ -1,5 +1,10 @@
 # GameTrackr — Implementation Plan
 
+> **Status (2026-07-12):** Phases 0–6 implemented and verified on the local preview.
+> Outstanding: add `IGDB_CLIENT_ID`/`IGDB_CLIENT_SECRET` and `ITAD_API_KEY` to
+> `backend/.env.preview` for live ingestion; production publish (`.\publish.ps1 -Production`)
+> pending owner sign-off; production cron wiring for the two sync workers.
+
 Personal game release & price intelligence dashboard (see `doc.md`, target design `ui_potential.png`).
 Stack: template already in place — React 19 + Vite + TS + Zustand frontend, PHP 8.1 micro-router backend, MySQL, shared WebHatchery auth.
 
