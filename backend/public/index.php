@@ -60,7 +60,8 @@ try {
 } catch (\Throwable $exception) {
     header('HTTP/1.1 500 Internal Server Error');
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => $exception->getMessage()]);
+    error_log('Game Trackr configuration error: ' . $exception->getMessage());
+    echo json_encode(['success' => false, 'message' => 'An unexpected server error occurred.']);
     exit(1);
 }
 
@@ -101,5 +102,6 @@ $router->post('/sync/prices', [SyncController::class, 'prices'], [new SyncTokenM
 try {
     $router->handle();
 } catch (\Throwable $exception) {
-    (new Response())->error('Internal Server Error: ' . $exception->getMessage(), 500);
+    error_log('Game Trackr unhandled exception: ' . $exception->getMessage());
+    (new Response())->error('An unexpected server error occurred.', 500);
 }

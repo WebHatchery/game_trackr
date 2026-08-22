@@ -51,6 +51,12 @@ final class Response
 
     public function error(string $message, int $code = 400, array $extra = []): void
     {
+        if ($code >= 500) {
+            error_log($message);
+            $message = 'An unexpected server error occurred.';
+            $extra = [];
+        }
+
         $this->withStatus($code)->json(array_merge([
             'success' => false,
             'message' => $message,

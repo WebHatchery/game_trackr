@@ -1,37 +1,39 @@
-import axios from "axios";
-import { readFrontpageToken } from "@webhatchery/auth-react";
+import { createApiClient, type QueryParams } from '@webhatchery/api-client';
+import { readFrontpageToken } from '@webhatchery/auth-react';
 
+type RequestConfig = { params?: QueryParams; headers?: HeadersInit };
+type ApiResponse<T> = { data: T; status: number };
 let tokenResolver: (() => string | null) | null = null;
 
 export function registerAuthTokenResolver(resolver: (() => string | null) | null): void {
   tokenResolver = resolver;
 }
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1",
-  headers: {
-    "Content-Type": "application/json",
-  },
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+if (!apiBaseUrl) throw new Error('VITE_API_BASE_URL environment variable is required.');
+
+const sharedApi = createApiClient({
+  baseURL: apiBaseUrl,
+  preserveEnvelope: true,
+  tokenProvider: () => tokenResolver?.() ?? readFrontpageToken(),
 });
 
-api.interceptors.request.use((config) => {
-  const token = tokenResolver?.() ?? readFrontpageToken();
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-
-  return config;
+const request = async <T>(method: string, endpoint: string, body?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> => ({
+  data: await sharedApi.request<T>(endpoint, {
+    method,
+    body,
+    headers: config?.headers,
+    query: config?.params,
+  }),
+  status: 200,
 });
 
-// A 401 must NEVER log the user out, clear the session, or redirect to login.
-// The shared WebHatchery login owns identity — a single 401 can be an expired
-// token, a server-side header issue (see standards-backend.md → Reading the
-// Authorization Header), or a route the user simply lacks access to. Auto-logout
-// on 401 has repeatedly caused "visiting the page logs me out" bugs. Propagate
-// the error to the caller and let it show an error state.
-api.interceptors.response.use(
-  (response) => response,
-  (error) => Promise.reject(error),
-);
+const api = {
+  get: <T>(endpoint: string, config?: RequestConfig) => request<T>('GET', endpoint, undefined, config),
+  post: <T>(endpoint: string, body?: unknown, config?: RequestConfig) => request<T>('POST', endpoint, body, config),
+  put: <T>(endpoint: string, body?: unknown, config?: RequestConfig) => request<T>('PUT', endpoint, body, config),
+  patch: <T>(endpoint: string, body?: unknown, config?: RequestConfig) => request<T>('PATCH', endpoint, body, config),
+  delete: <T>(endpoint: string, config?: RequestConfig) => request<T>('DELETE', endpoint, undefined, config),
+};
 
 export default api;

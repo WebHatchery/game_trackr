@@ -1,7 +1,11 @@
 export interface User {
-  id: number;
-  email: string | null;
+  id: string | number;
+  email?: string | null;
   username?: string | null;
+  display_name?: string | null;
+  role?: string | null;
+  is_guest?: boolean;
+  auth_type?: string;
 }
 
 export interface Platform {

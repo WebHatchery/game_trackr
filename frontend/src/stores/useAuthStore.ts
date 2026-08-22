@@ -6,7 +6,6 @@ import {
   readFrontpageUser,
   readStorageValue,
   savePreferredAuthMode,
-  withRedirectParam,
   writeStorageValue,
 } from "@webhatchery/auth-react";
 import { registerAuthTokenResolver } from "../api/client";
