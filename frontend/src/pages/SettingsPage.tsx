@@ -15,6 +15,8 @@ const PLATFORMS = [
 export function SettingsPage() {
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
+  const isGuest = useAuthStore((state) => state.isGuest);
+  const continueAsGuest = useAuthStore((state) => state.continueAsGuest);
   const ownedPlatforms = useSettingsStore((state) => state.ownedPlatforms);
   const togglePlatform = useSettingsStore((state) => state.togglePlatform);
 
@@ -32,9 +34,18 @@ export function SettingsPage() {
         ) : (
           <div className="mt-2">
             <p className="text-sm text-slate-400">
-              Browsing as guest — your wishlist is stored in this browser. Sign
+              {isGuest ? "Browsing as guest — your wishlist is stored in this browser." : "Your wishlist is stored in this browser until you choose a guest session or sign in."} Sign
               in with your WebHatchery account to sync it.
             </p>
+            {!isGuest ? (
+              <button
+                type="button"
+                onClick={continueAsGuest}
+                className="mt-3 mr-2 inline-flex items-center gap-1.5 rounded-lg border border-violet-500 px-3 py-1.5 text-sm font-medium text-violet-300 hover:bg-violet-600/20"
+              >
+                Continue as guest
+              </button>
+            ) : null}
             <a
               href={loginUrl()}
               className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-500"

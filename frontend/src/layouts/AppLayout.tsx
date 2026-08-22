@@ -24,6 +24,7 @@ export function AppLayout() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const token = useAuthStore((state) => state.token);
+  const isGuest = useAuthStore((state) => state.isGuest);
   const [search, setSearch] = useState("");
 
   const submitSearch = (event: React.FormEvent) => {
@@ -90,13 +91,16 @@ export function AppLayout() {
                 {user?.email ?? "Signed in"}
               </span>
             ) : (
-              <a
-                href={loginUrl()}
-                className="flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-500"
-              >
-                <LogIn size={14} />
-                Sign in
-              </a>
+              <span className="flex items-center gap-2">
+                {isGuest ? <span className="text-sm text-slate-400">Browsing as guest</span> : null}
+                <a
+                  href={loginUrl()}
+                  className="flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-500"
+                >
+                  <LogIn size={14} />
+                  Sign in
+                </a>
+              </span>
             )}
           </div>
         </header>

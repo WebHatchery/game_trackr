@@ -18,4 +18,23 @@ export const parsePriceInput = (raw: string): number | null => {
 };
 
 export const loginUrl = (): string =>
-  (import.meta.env.VITE_LOGIN_URL as string | undefined) ?? "/login";
+  withRedirectParam(requiredEnv("VITE_WEBHATCHERY_LOGIN_URL"));
+
+function requiredEnv(name: string): string {
+  const value = import.meta.env[name];
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new Error(`${name} environment variable is required.`);
+  }
+
+  return value;
+}
+
+function withRedirectParam(baseUrl: string): string {
+  try {
+    const url = new URL(baseUrl, window.location.origin);
+    url.searchParams.set("redirect", window.location.href);
+    return url.toString();
+  } catch {
+    return baseUrl;
+  }
+}

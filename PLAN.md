@@ -24,7 +24,7 @@ Currency = AUD only.
 - Delete `frontend/dist/`, `*.tsbuildinfo`; add to `.gitignore` (create if missing).
 - `backend/.env.example` with every var the app will need (no code defaults, per standards):
   `DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS, CORS_ORIGIN, API_BASE_PATH,
-   JWT_SECRET, WEB_HATCHERY_LOGIN_URL,
+   JWT_SECRET, WEBHATCHERY_LOGIN_URL,
    IGDB_CLIENT_ID, IGDB_CLIENT_SECRET, ITAD_API_KEY, SYNC_TOKEN`
 - Verify: `npm install` at root picks up the renamed workspace; `composer test` still passes.
 
@@ -67,7 +67,7 @@ Controllers stay thin → Actions hold logic/validation → Repositories hold PD
 - `src/Middleware/WebHatcheryJwtMiddleware.php` — copy the quiet_recall pattern:
   HS256 decode with `Env::required('JWT_SECRET')`, uses `Request::getHeader('Authorization')`
   (already has the mod_php fallbacks), 401 body includes
-  `login_url => Env::required('WEB_HATCHERY_LOGIN_URL')`. Router gains a way to wrap a
+  `login_url => Env::required('WEBHATCHERY_LOGIN_URL')`. Router gains a way to wrap a
   handler in middleware (add `Router::group()` or a per-route third arg — smallest change wins).
 
 Endpoints (`/api/v1`), public unless marked 🔒:

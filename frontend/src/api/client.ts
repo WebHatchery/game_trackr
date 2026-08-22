@@ -1,4 +1,11 @@
 import axios from "axios";
+import { readFrontpageToken } from "@webhatchery/auth-react";
+
+let tokenResolver: (() => string | null) | null = null;
+
+export function registerAuthTokenResolver(resolver: (() => string | null) | null): void {
+  tokenResolver = resolver;
+}
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1",
@@ -8,21 +15,9 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const authStorage = localStorage.getItem("auth-storage");
-  if (!authStorage) {
-    return config;
-  }
-
-  try {
-    const { state } = JSON.parse(authStorage) as {
-      state?: { token?: string | null };
-    };
-
-    if (state?.token) {
-      config.headers.Authorization = `Bearer ${state.token}`;
-    }
-  } catch (error) {
-    console.error("Failed to parse auth-storage", error);
+  const token = tokenResolver?.() ?? readFrontpageToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
 
   return config;
