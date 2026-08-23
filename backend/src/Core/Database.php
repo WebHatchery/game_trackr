@@ -22,7 +22,7 @@ final class Database
 
             // Empty string is a legitimate password (local XAMPP root), so this
             // is the one DB var not read through Env::required().
-            $password = $_ENV['DB_PASSWORD'] ?? $_SERVER['DB_PASSWORD'] ?? '';
+            $password = Env::configured('DB_PASSWORD');
 
             self::$pdo = new PDO($dsn, Env::required('DB_USER'), (string) $password, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
